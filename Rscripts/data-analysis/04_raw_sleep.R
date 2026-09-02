@@ -112,9 +112,9 @@ se_plot <- ggplot(dems_sleep, aes(x = group, y = avg_sleep_efficiency, fill = gr
 
 
 ## Organize plots 
-sleep_times <- grid.arrange(tib_plot, st_plot, se_plot, ncol = 3)
+sleep_times <- grid.arrange(bt_plot, wt_plot, st_plot, ncol = 3)
 
-ggsave(filename = here::here("outputs", "sleep_summaries.png"), plot = sleep_times, width = 13.5, height = 6, units = "in")
+ggsave(filename = here::here("outputs", "sleep_times.png"), plot = sleep_times, width = 13.5, height = 6, units = "in")
 
 
 
