@@ -23,7 +23,8 @@ library(lmerTest)
 
 
 ## Load data 
-dems_sleep <- read_csv(here::here("data-clean", "identifiable", "Sleep.csv"))
+dems_sleep <- read_csv(here::here("data-clean", "identifiable", "Sleep.csv")) %>% 
+  filter(redcap_event_name == "visit_1_arm_1")
 sumdata_day <- read_csv(here::here("data-clean", "Nonaggregated1min_cleaned.csv"))
 sumdata_sleep <- read_csv(here::here("data-clean", "NonAggregated1minSleep_cleaned.csv"))
 
@@ -73,16 +74,48 @@ st_plot <- ggplot(dems_sleep, aes(x = group, y = sleeptime_hours, fill = group))
   theme(text = element_text(size = 20), 
         legend.position = "none") + 
   scale_fill_manual(values = c("#369dd9", "#6D6D6D")) + 
-  xlab("") + ylab("Sleep Time (Hours)") + 
+  xlab("") + ylab("Total Sleep Time (Hours)") + 
   scale_y_continuous(breaks = seq(5, 10, by = 1)) + 
   annotate("text", x = 1.5, y = max(dems_sleep$sleeptime_hours, na.rm = TRUE), label = st_pval,
            size = 5)
 
 
-## Organize plots 
-sleep_times <- grid.arrange(bt_plot, wt_plot, st_plot, ncol = 3)
+## Time in Bed
+tib_pval <- t.test(timeinbed_hours ~ group, data = dems_sleep)$p.value
+tib_pval <- ifelse(tib_pval < 0.001, "p < 0.001", paste0("p = ", round(tib_pval, 3)))
 
-ggsave(filename = here::here("outputs", "sleep_times.png"), plot = sleep_times, width = 12, height = 5, units = "in")
+tib_plot <- ggplot(dems_sleep, aes(x = group, y = timeinbed_hours, fill = group)) + 
+  geom_boxplot() + 
+  theme_bw() + 
+  theme(text = element_text(size = 20), 
+        legend.position = "none") + 
+  scale_fill_manual(values = c("#369dd9", "#6D6D6D")) + 
+  xlab("") + ylab("Time in Bed (Hours)") + ylim(6, 11.5) + 
+  scale_y_continuous(breaks = seq(6, 11, by = 1)) + 
+  annotate("text", x = 1.5, y = 11.5, label = tib_pval,
+           size = 5)
+
+## Sleep Efficiency
+se_pval <- t.test(avg_sleep_efficiency ~ group, data = dems_sleep)$p.value
+se_pval <- ifelse(se_pval < 0.001, "p < 0.001", paste0("p = ", round(se_pval, 3)))
+
+se_plot <- ggplot(dems_sleep, aes(x = group, y = avg_sleep_efficiency, fill = group)) + 
+  geom_boxplot() + 
+  theme_bw() + 
+  theme(text = element_text(size = 20), 
+        legend.position = "none") + 
+  scale_fill_manual(values = c("#369dd9", "#6D6D6D")) + 
+  xlab("") + ylab("Sleep Efficiency (%)") + 
+  scale_y_continuous(breaks = seq(50, 100, by = 10)) + 
+  annotate("text", x = 1.5, y = max(dems_sleep$avg_sleep_efficiency, na.rm = TRUE), label = se_pval,
+           size = 5)
+
+
+## Organize plots 
+sleep_times <- grid.arrange(tib_plot, st_plot, se_plot, ncol = 3)
+
+ggsave(filename = here::here("outputs", "sleep_summaries.png"), plot = sleep_times, width = 13.5, height = 6, units = "in")
+
 
 
 

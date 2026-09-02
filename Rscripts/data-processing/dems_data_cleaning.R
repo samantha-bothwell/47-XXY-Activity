@@ -138,10 +138,11 @@ summary(model_cs)
 dems_sleep <- full %>% 
   # Select variables of interest 
   dplyr::select(pid, redcap_event_name, vc_date, vc_age, avg_get_up_time, avg_bedtime, avg_total_sleep_time, 
-                contains("sleep_ped_"), contains("sleep_ad_"), contains("sleep_pp_"), group) %>% 
+                contains("sleep_ped_"), contains("sleep_ad_"), contains("sleep_pp_"), avg_timeinbed, 
+                avg_sleep_efficiency, group) %>% 
   # Fill all variables
   group_by(pid) %>% 
-  fill(c(avg_get_up_time, avg_bedtime, avg_total_sleep_time), .direction = "downup") %>% 
+  fill(c(avg_get_up_time, avg_bedtime, avg_total_sleep_time, avg_timeinbed, avg_sleep_efficiency), .direction = "downup") %>% 
   ungroup() %>% 
   # filter to visits 1 and 2
   filter(redcap_event_name %in% c("visit_1_arm_1", "visit_2_arm_1")) %>% 
@@ -164,7 +165,14 @@ dems_sleep <- full %>%
            as.numeric(avg_total_sleep_time$sec),
          sleeptime_hours = as.numeric(avg_total_sleep_time$hour) + 
            as.numeric(avg_total_sleep_time$min)/60 + 
-           as.numeric(avg_total_sleep_time$sec)/3600) %>% 
+           as.numeric(avg_total_sleep_time$sec)/3600,
+         avg_timeinbed = strptime(avg_timeinbed, format="%H:%M:%S"),
+         timeinbed_seconds = as.numeric(avg_timeinbed$hour) * 3600 + 
+           as.numeric(avg_timeinbed$min) * 60 + 
+           as.numeric(avg_timeinbed$sec),
+         timeinbed_hours = as.numeric(avg_timeinbed$hour) + 
+           as.numeric(avg_timeinbed$min)/60 + 
+           as.numeric(avg_timeinbed$sec)/3600) %>% 
   # Categorize group
   mutate(group = factor(group, levels = c(1, 0), labels = c("KS Case", "Non-KS Control")))
 
