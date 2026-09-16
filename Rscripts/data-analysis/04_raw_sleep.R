@@ -183,11 +183,14 @@ ggsave(filename = here::here("outputs", "sleep_promis.png"), plot = promis, widt
 ## Summarize Avg Daily METs 
 avg_mets <- sumdata_day %>% 
   group_by(date, ID, group) %>% 
-  summarise(mean_mets = mean(met_minute, na.rm = T)) %>% 
+  summarise(mean_mets = mean(met_minute, na.rm = T), 
+            max_mets = max(met_minute, na.rm = T)) %>% 
   ungroup() %>% group_by(ID, group) %>% 
-  summarise(mean_mets = mean(mean_mets, na.rm = T))
+  summarise(mean_mets = mean(mean_mets, na.rm = T), 
+            mean_max_mets = mean(max_mets, na.rm = T))
 # Add mean_mets to dems_sleep
 dems_sleep_v1$mean_mets <- avg_mets$mean_mets[match(dems_sleep_v1$pid, avg_mets$ID)]
+dems_sleep_v1$mean_max_mets <- avg_mets$mean_max_mets[match(dems_sleep_v1$pid, avg_mets$ID)]
 
 
 ## Overall PROMIS + METS
@@ -211,6 +214,28 @@ ov_mets <- ggplot(dems_sleep_v1, aes(x = mean_mets, mn_sleep_t, color = group)) 
   labs(x = "Average Daily METs", y = "PROMIS Sleep Fatigue T-Score") +
   scale_y_continuous(limits = c(35, 80), breaks = seq(40, 80, by = 10)) + 
   annotate("label", x = 1.35, y = 40, label = label, hjust = 0, size = 4.2, 
+           fill = "white", color = "black", label.size = 0.4)
+
+
+lm_stats <- dems_sleep_v1 %>%
+  group_by(group) %>%
+  do(tidy(lm(mn_sleep_t ~ mean_max_mets, data = .))) %>%
+  filter(term == "mean_max_mets") %>%
+  mutate(label = paste0(group,
+                        ": β = ", round(estimate/10, 2), ", ",
+                        ifelse(p.value < 0.001, "p < 0.001", paste0("p = ", round(p.value, 3)))))
+label = paste0(lm_stats$label[1], "\n", lm_stats$label[2])
+
+# Plot
+max_mets <- ggplot(dems_sleep_v1, aes(x = mean_max_mets, mn_sleep_t, color = group)) + 
+  geom_point(size = 3) + geom_smooth(method = "lm") + 
+  theme_bw() + 
+  theme(text = element_text(size = 20), 
+        legend.position = "none") + 
+  scale_color_manual(values = c("#369dd9", "#6D6D6D")) + 
+  labs(x = "Maximum Daily METs", y = "PROMIS Sleep Fatigue T-Score") +
+  scale_y_continuous(limits = c(35, 80), breaks = seq(40, 80, by = 10)) + 
+  annotate("label", x = 3.35, y = 40, label = label, hjust = 0, size = 4.2, 
            fill = "white", color = "black", label.size = 0.4)
 
 ## Ped PROMIS + METS

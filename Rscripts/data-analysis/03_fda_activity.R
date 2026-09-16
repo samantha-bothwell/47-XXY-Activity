@@ -95,9 +95,9 @@ df_pred <- data.frame(index = seq(1, 1440, by = 1),
                       group = 1, 
                       age = mean(dems$calc_age, na.rm = T), 
                       BMI = mean(dems$pe_bmi, na.rm = T))
-fhat <- predict(fit, newdata=df_pred, se.fit=TRUE,type='terms')
+fhat <- predict(fit_uns, newdata = df_pred, type = "response", exclude = "s(index,ID)")
 
-## Pull linear functional fit estimates
+## Pull functional fit estimates
 group_hat <- fhat$fit[,"s(index):group"]; group_se <- fhat$se.fit[,"s(index):group"]
 crude_ests <- data.frame(group_hat, 
                          group_low = group_hat - 1.96*group_se, 

@@ -20,12 +20,29 @@ library(tidyr)
 library(mgcv)
 library(purrr)
 library(ggpubr)
+library(refund.shiny)
+library(refund)
 
 
 ## Load data 
 sumdata_day <- read_csv(here::here("data-clean", "Nonaggregated1min_cleaned.csv"))
 sumdata_1min <- read_csv(here::here("data-clean", "Aggregated1min_cleaned.csv"))
 redcap <- read_csv(here::here("data-raw", "LTE_FullDATA_03172026.csv"))
+
+
+wide_dat <- sumdata_day %>% 
+  dplyr::select(ID, date, index, met_minute) %>% 
+  pivot_wider(names_from = index, values_from = met_minute)
+
+# Fit fpca
+library(refund)
+fit.fpca <- fpca.face(as.matrix(wide_dat[,-c(1,2)]))
+
+# plot output
+library(refund.shiny)
+plot_shiny(fit.fpca)
+
+
 
 
 sumdata_day <- sumdata_day %>% 
