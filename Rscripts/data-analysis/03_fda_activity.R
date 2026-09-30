@@ -51,7 +51,8 @@ sumdata_day <- sumdata_day %>%
          weekday = case_when(dayofweek %in% c("Saturday", "Sunday") ~ "Weekend", 
                              .default = "Weekday"),
          school = ifelse(month %in% c("June", "July", "August"), "Summer", "School-Year"), 
-         struc = ifelse(weekday == "Weekday" & school == "School-Year", "Structured", "Unstructured"))
+         #struc = ifelse(weekday == "Weekday" & school == "School-Year", "Structured", "Unstructured"))
+         struc = ifelse(weekday == "Weekday", "Structured", "Unstructured"))
 
 one_day <- sumdata_day %>% 
   group_by(ID, date) %>% 
@@ -69,8 +70,8 @@ fit_uns <- gam(met_minute ~
                    s(index, by = group, bs = "cc") +       # functional effect for group
                    s(index, ID, bs = "fs", m = 1, k = 5),  # functional random intercept
                  family = Gamma(link = "log"),
-                 data = sumdata_day %>% filter(!(weekday == "Weekday" & school == "School-Year")), 
-           method = "REML")
+                 data = sumdata_day %>% filter(struc == "Unstructured"), 
+           method = "REML", na.action = na.pass)
 
 saveRDS(fit_uns, file = here::here("outputs", "met_fit_uns.rds"))
 
@@ -81,7 +82,7 @@ fit_stru <- gam(met_minute ~
                  s(index, by = group, bs = "cc") +       # functional effect for group
                  s(index, ID, bs = "fs", m = 1, k = 5),  # functional random intercept
                family = Gamma(link = "log"),
-               data = sumdata_day %>% filter(weekday == "Weekday" & school == "School-Year"), 
+               data = sumdata_day %>% filter(struc == "Structured"), 
                method = "REML")
 
 saveRDS(fit_stru, file = here::here("outputs", "met_fit_stru.rds"))
@@ -95,7 +96,7 @@ df_pred <- data.frame(index = seq(1, 1440, by = 1),
                       group = 1, 
                       age = mean(dems$calc_age, na.rm = T), 
                       BMI = mean(dems$pe_bmi, na.rm = T))
-fhat <- predict(fit_uns, newdata = df_pred, type = "response", exclude = "s(index,ID)")
+fhat <- predict(fit_uns, newdata = df_pred, type = "response", se.fit = T)
 
 ## Pull functional fit estimates
 group_hat <- fhat$fit[,"s(index):group"]; group_se <- fhat$se.fit[,"s(index):group"]

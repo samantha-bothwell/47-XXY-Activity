@@ -29,14 +29,15 @@ sumdata_day <- read_csv(here::here("data-clean", "Nonaggregated1min_cleaned.csv"
 sumdata_1min <- read_csv(here::here("data-clean", "Aggregated1min_cleaned.csv"))
 redcap <- read_csv(here::here("data-raw", "LTE_FullDATA_03172026.csv"))
 
-
+# Put data in wide format for fpca
 wide_dat <- sumdata_day %>% 
-  dplyr::select(ID, date, index, met_minute) %>% 
-  pivot_wider(names_from = index, values_from = met_minute)
+  mutate(log_met_minute = log(met_minute)) %>% 
+  dplyr::select(ID, date, index, log_met_minute) %>% 
+  pivot_wider(names_from = index, values_from = log_met_minute)
 
 # Fit fpca
 library(refund)
-fit.fpca <- fpca.face(as.matrix(wide_dat[,-c(1,2)]))
+fit.fpca <- fpca.face(as.matrix(wide_dat[,-c(1,2)])) #### can handle missing data
 
 # plot output
 library(refund.shiny)
