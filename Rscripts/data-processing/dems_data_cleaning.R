@@ -60,7 +60,7 @@ dems_clean <- full %>%
   # Select variables we're interested in 
   dplyr::select(pid, calc_age, group, nih_ethnicity_race, pe_wt, pe_ht, pe_bmi, vo2_max_ml_kg_min, totalsedentarytimem,
                 ad_date, ad_time, ad_q7, fat_ad_t, fat_ped_t, fat_pp_t, sleep_ped_t, sleep_ad_t, sleep_pp_t, 
-                avg_sleep_efficiency, avg_waso)
+                avg_sleep_efficiency, avg_waso, avg_num_awakenings, avg_onset_latency)
 
 
 
