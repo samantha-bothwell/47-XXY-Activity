@@ -55,6 +55,9 @@ num_nights <- sumsleep_1min %>%
 dems$num_nights = num_nights$num_nights[match(dems$pid, num_nights$ID)]
 dems$sleep_collected = ifelse(is.na(dems$num_nights), "No", "Yes")
 
+## Add total sleep time to dems 
+dems$tst <- dems_sleep$avg_total_sleep_time[match(dems$pid, dems_sleep$pid)]
+dems$tst <- hour(dems$tst) + minute(dems$tst) / 60 + second(dems$tst) / 3600
 
 ## Assign labels to dems variables 
 label(dems$calc_age) <- "Age (Years)"
@@ -66,20 +69,23 @@ label(dems$season) <- "Activity School-Year vs Season Collection"
 label(dems$n_days) <- "Number of Usable Activity Monitor Days (>70% Wear Time)"
 label(dems$percent_wear) <- "Percent Wear Time Across Usable Days"
 label(dems$avg_sleep_efficiency) <- "Average Sleep Efficiency (%)"
+label(dems$avg_onset_latency) <- "Average Sleep Onset Latency (mins)"
+label(dems$avg_num_awakenings) <- "Average Number of Awakenings"
 label(dems$avg_waso) <- "Average Wake After Sleep Onset (mins)"
 label(dems$avg_daily_steps) <- "Average Daily Total Step Count"
 label(dems$mean_mets) <- "Average Daily METs"
 label(dems$mean_mvpa) <- "Average Percent of Time in MVPA"
-label(dems$mean_mvpa) <- "Average Percent of Time in MVPA"
 label(dems$sleep_collected) <- "Sleep Watch Data Collected"
 label(dems$num_nights) <- "Number of Usable Sleep Watch Nights"
+label(dems$tst) <- "Average Total Sleep Time (hours)"
+
 
 
 ## Print table1
 tbl1 <- table1(~ calc_age + nih_ethnicity_race + pe_wt + pe_ht + pe_bmi + season + 
                  n_days + percent_wear + avg_sleep_efficiency + avg_waso + 
                  avg_daily_steps + mean_mets + mean_mvpa + sleep_collected + 
-                 num_nights| group, 
+                 num_nights + avg_onset_latency + avg_num_awakenings + tst| group, 
        data = dems, overall = F, extra.col=list(`P-value`= pvalue), 
        render.continuous = my.render.cont)
 
